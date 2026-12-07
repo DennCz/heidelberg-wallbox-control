@@ -14,20 +14,41 @@ The software is designed for one Energy Control wallbox. Compatibility with
 other models or multi-wallbox load management is not guaranteed. This is
 an independent project, not official manufacturer software.
 
-## A first look
+## Contents
+
+1. [Website preview](#1-website-preview)
+2. [Run the demo without a wallbox](#2-run-the-demo-without-a-wallbox)
+3. [Installation and electrical wiring](#3-installation-and-electrical-wiring)
+4. [Communication with the wallbox](#4-communication-with-the-wallbox)
+5. [Software and website features](#5-software-and-website-features)
+6. [Create custom vehicle images with AI](#6-create-custom-vehicle-images-with-ai)
+
+## 1. Website preview
+
+These screenshots were captured from the running demo (German interface; all readings are simulated).
+
+| No vehicle connected | Active charging |
+| :---: | :---: |
+| ![Home with no vehicle](docs/home-idle.webp) | ![Home charging at 11 kW](docs/home-charging.webp) |
+
+[View the full home page including measurements and charging history](docs/home-full.webp).
+
+*Image source: screenshots captured from the running project demo (simulated readings).*
+
+### Animation in motion
 
 ![Animated charging scene with a pulsing wallbox light and moving light pulses along the charging cable](docs/charging-demo.gif)
 
 *Animated preview of the charging display: the GIF uses the original demo
 vehicle image, the wallbox SVG outlines and the application's charging
 cable animation. This is a separately rendered excerpt, not a browser
-screen recording.*
+screen recording. Image source: the existing project animation included in the repository.*
 
 During a simulated charging session, the dashboard can show a charging
 power of **11.0 kW**, the vehicle status “Connected”, the wallbox status
 “Charging”, and the assigned demo person.
 
-## Try the demo (no wallbox required)
+## 2. Run the demo without a wallbox
 
 On the first launch, the demo automatically creates the fictional person
 **Alex Beispiel (Demo)**, their example vehicle image and three months of
@@ -36,6 +57,8 @@ electricity costs are consistent with one another. The history is generated
 only once and is not duplicated on subsequent starts.
 
 ```bash
+git clone https://github.com/DennCz/heidelberg-wallbox-control.git
+cd heidelberg-wallbox-control
 python3 -m venv .venv
 source .venv/bin/activate
 python -m pip install -r requirements.txt
@@ -55,12 +78,19 @@ between the neutral wallbox image and the demo vehicle image.
 | :---: | :---: |
 | ![Original demo vehicle image with wallbox](demo/demo-vehicle.webp) | ![Original image of the wallbox without a vehicle](static/wallbox-idle.webp) |
 
-*Both original images are used directly in the dashboard.*
+*Image source: the project’s existing [demo/demo-vehicle.webp](demo/demo-vehicle.webp) and [static/wallbox-idle.webp](static/wallbox-idle.webp) assets. The original authorship is not documented in the repository.*
 
 Starting and stopping a charging session and adjusting the power level
 can also be simulated. All demo changes and additional people are stored
 in `demo/data/`. No real wallbox is connected, and the demo never mixes
 its data with actual charging records.
+
+### Using the demo
+
+1. If disconnected, click **Connect vehicle**.
+2. Select **Start charging** → demo person → **Next** → **Start now**.
+3. After a few seconds the simulated charging status, animation and power appear.
+4. Adjust power or stop charging. Press Ctrl+C in the terminal to exit the demo.
 
 ### Demo on Windows (PowerShell)
 
@@ -77,7 +107,36 @@ package also supplies the Europe/Berlin time zone on Windows. If computer
 security policies block package installation or loading, authorization
 from the responsible system administrator is required.
 
-## Hardware setup: Heidelberg Energy Control
+## 3. Installation and electrical wiring
+
+### Install software on Raspberry Pi
+
+Use a new project folder rather than copying over an existing production
+installation with stored data:
+
+```bash
+git clone https://github.com/DennCz/heidelberg-wallbox-control.git
+cd heidelberg-wallbox-control
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+```
+
+Only start after professional wiring and verification as described in the following sections:
+
+```bash
+python wallbox_monitor.py
+```
+
+On the Raspberry Pi, open http://127.0.0.1:5000 in a browser.
+
+To use a different bind address or port, set `WALLBOX_HOST` and
+`WALLBOX_PORT`. The application reads from serial port `/dev/ttyUSB0` by
+default. Before connecting real hardware, check all Modbus settings and
+current limits in `wallbox_monitor.py` against the documentation for the
+specific wallbox.
+
+### Hardware setup: Heidelberg Energy Control
 
 In this single-wallbox setup, the Raspberry Pi acts as the Modbus client
 (leader), and the wallbox responds as the server (follower). The web
@@ -111,6 +170,8 @@ Python and the USB interface.
 
 ![Schematic data connection between the Raspberry Pi, SH-U10 and Heidelberg Energy Control](docs/hardware-setup.svg)
 
+*Image source: SVG illustration created for this documentation; technical references: [Amperfied – load management](https://www.amperfied.de/wp-content/uploads/2022/08/2022_05_Lastmanagement.pdf) and [DSD TECH – SH-U10](https://www.deshide.com/product-details_SH-U10.html).*
+
 Connect the adapter to the Pi using USB. For a single wallbox, the
 **IN A / IN B** terminals are the bus input (see Figure VIII in [1]).
 The nominal mapping according to the terminal labels is:
@@ -139,6 +200,33 @@ determine whether termination is already fitted. Add an appropriate
 external resistor between A and B only if it is missing. Do not terminate
 the same bus end twice. This setup requires exactly one Modbus leader on
 the bus. [1][2]
+
+### Original photographs and locations of switches S1–S6
+
+![Schematic switch overview with blue IN/OUT terminals](docs/switch-overview.svg)
+
+*Image source: original SVG illustration for orientation, not a photograph. References: [Amperfied – Figure XIV](https://www.amperfied.de/wp-content/uploads/2022/08/2022_05_Lastmanagement.pdf), [FENECON](https://docs.fenecon.de/pdfs/de/emobility/Installationsanleitung_Heidelberg_Energy_Control_RO.pdf#page=8) and [original photo posted by nitrox9 on the ioBroker forum](https://forum.iobroker.net/assets/uploads/files/1643022718839-6355287d-990c-492d-afe7-04c64cb1aea1-image.png). Switch settings are on the right; S1 is on the lower board.*
+
+- [Open Heidelberg Energy Control – original photo (autofilou.at, article by Raphael Gürth)](https://autofilou.at/app/uploads/2020/11/020-Heidelberg-Wallbox-Energy-Control-Home-Eco-Vergleich-Comparison-Unterschiede-Side-by-side-autofilou.jpg):
+  view inside the enclosure showing the upper control board.
+  [Original article](https://autofilou.at/heidelberg-wallbox-energy-control-vergleich-home-eco-unterschiede/).
+- [Original control board photo with blue IN/OUT terminals (nitrox9, ioBroker forum)](https://forum.iobroker.net/assets/uploads/files/1643022718839-6355287d-990c-492d-afe7-04c64cb1aea1-image.png):
+  close-up of a version with blue A/B terminals matching the described installation.
+  S2, S3, S4 and S5 are at the top; S6 is at the lower right.
+  The IN A/B terminals used in this project are at the lower right;
+  OUT A/B is at the lower left.
+  [Original discussion](https://forum.iobroker.net/topic/51751/heidelberg-energy-control-pv-laden-modbus-blockly/66?page=1).
+- [Manufacturer's S1–S6 switch diagram – Figure XIV](https://www.amperfied.de/wp-content/uploads/2022/08/2022_05_Lastmanagement.pdf):
+  authoritative overview of all six switches, including S1 on the lower board.
+- [FENECON installation and configuration guide, Figures 3–9](https://docs.fenecon.de/pdfs/de/emobility/Installationsanleitung_Heidelberg_Energy_Control_RO.pdf#page=8):
+  switch overview and close-ups including S1 (PDF page 12).
+
+The photographs are for identification only, not a reference for switch
+positions or electrical wiring. This project uses the RS485 input IN A/B.
+Follow the manufacturer's instructions for the actual hardware revision.
+S1 is on the
+lower board; S2–S6 are on the control board. Only a qualified electrician may
+open the wallbox, configure switches or verify connections.
 
 ### DIP and rotary switches: external control, bus ID 1
 
@@ -170,6 +258,10 @@ real hardware, verify that its configuration matches the permitted current
 limits. This software is not a replacement for electrical protection,
 required load management or safety devices.
 
+## 4. Communication with the wallbox
+
+The Pi reads measurements over Modbus and sends current commands to start, stop and adjust charging. The Python backend provides these readings to the website.
+
 ### Modbus parameters in the application
 
 The serial configuration in [`wallbox_monitor.py`](wallbox_monitor.py)
@@ -197,6 +289,19 @@ register documentation [3], register 261 is available from register layout
 version 1.0.7 and accepts 0 or values from 60 to 160. Actual charging power
 also depends on the number of phases, mains voltage, vehicle and installed
 current limit.
+
+### Register overview
+
+| Register | Access | Meaning |
+| --- | --- | --- |
+| 5 | Read (FC04) | Charging state, e.g. 2 = no vehicle, 6 = charging requested but inhibited, 7 = charging |
+| 6–8 | Read (FC04) | Current L1–L3 |
+| 9 | Read (FC04) | PCB temperature |
+| 10–12 | Read (FC04) | Voltage L1–L3 |
+| 14 | Read (FC04) | Charging power |
+| 15–16 | Read (FC04) | Energy since power-on |
+| 17–18 | Read (FC04) | Total energy |
+| 261 | Write (FC06) | Current command in 0.1 A |
 
 > [!NOTE]
 > The current application's 2 kW setting sends a value of 30 (3 A).
@@ -232,7 +337,7 @@ current limit.
 3. Have a qualified electrician commission the setup according to [1],
    Chapter 6, with no vehicle connected. Start the external controller first.
    Allow at least ten seconds after powering on the wallbox for initialization.
-4. After installing the software (see below), run `python wallbox_monitor.py`
+4. After installing the software (see section 3), run `python wallbox_monitor.py`
    and open the dashboard. Valid live measurements and the online status
    confirm a response from the wallbox; merely opening `/dev/ttyUSB0` is
    not proof that Modbus communication works.
@@ -264,27 +369,29 @@ These notes apply to the described Energy Control and the referenced
 documentation. Always consult the instructions for the actual device and
 circuit board revision before any work.
 
-## Installation and real hardware operation
+## 5. Software and website features
 
-Use a new project folder rather than copying over an existing production
-installation with stored data:
+| Area | Features |
+| --- | --- |
+| Home | Connection and vehicle status, charging power, assigned person and animated charging display |
+| Charging | Select a person, start immediately or schedule a full-hour start; stop charging |
+| Power control | Select 2, 4, 6, 8 kW or MAX during charging (real hardware limitations: see section 4) |
+| Monitoring | Energy meter, PCB temperature, voltage and current for L1–L3 |
+| History | Completed sessions, monthly totals, energy, duration, people and costs |
+| People & images | Add/delete people and upload/remove vehicle images |
+| Automatic charging | Configure daily start time and default person; skip individual starts |
+| Costs | Set the electricity rate in ct/kWh, effective from the next session |
+| Language | German, English, French or Spanish |
 
-```bash
-python3 -m venv .venv
-source .venv/bin/activate
-python -m pip install -r requirements.txt
-python wallbox_monitor.py
-```
+### Start or schedule charging manually
 
-On the Raspberry Pi, open http://127.0.0.1:5000 in a browser.
+1. Connect the vehicle and check that the wallbox is online.
+2. Select **Start charging** and choose a person.
+3. Choose immediate charging or a scheduled time and confirm.
+4. Leave the vehicle connected for a scheduled session; the home page shows
+   the appointment. Use **Stop charging** to end an active session.
 
-To use a different bind address or port, set `WALLBOX_HOST` and
-`WALLBOX_PORT`. The application reads from serial port `/dev/ttyUSB0` by
-default. Before connecting real hardware, check all Modbus settings and
-current limits in `wallbox_monitor.py` against the documentation for the
-specific wallbox.
-
-## Change the interface language
+### Change the interface language
 
 A compact language selector at the top of **Settings** lets you choose
 Deutsch (DE), English (EN), Français (FR) or Español (ES). Your selection
@@ -295,7 +402,7 @@ section; save unsaved form changes first. Wallbox data, electricity rates
 and the time zone are unchanged. Native browser dialogs follow the browser
 language.
 
-## Automatic charging
+### Automatic charging
 
 Open **Settings → Automatic charging**, choose a daily charging time
 (German local time) and a default person, enable automatic charging and
@@ -312,7 +419,7 @@ Changing the start time, default person or activation setting resets a
 pending exception. A time slot that has already been processed or was
 marked as completed by an older version is not restarted retroactively.
 
-## Add people
+### Add people
 
 1. Open **Settings → People & images**.
 2. Select **+ Add person**, enter a name and confirm.
@@ -320,7 +427,7 @@ marked as completed by an older version is not restarted retroactively.
 4. The new person is available for both manual charging and automatic
    charging settings.
 
-### Delete people
+#### Delete people
 
 Each person has a **Delete person** button in **Settings → People & images**.
 After confirmation, the profile and associated vehicle image are permanently
@@ -333,6 +440,57 @@ automatically recreated.
 
 Names must be unique. New people are stored in `persons.yaml`, which is
 created automatically when the first person is added.
+
+## 6. Create custom vehicle images with AI
+
+The charging animation is **not part of the vehicle image**. SVG overlays
+draw the pulsating wallbox outline and light pulses along a fixed, calibrated
+cable path. Custom images must therefore match the reference.
+
+### Reference and composition
+
+![Reference for custom vehicle images](demo/demo-vehicle.webp)
+
+*Image source: the existing demo vehicle asset in the repository; original authorship is not documented.*
+
+- Use [the original demo vehicle image](demo/demo-vehicle.webp) in an AI
+  image editor as a reference. Edit it rather than generating a new scene.
+- Keep the **2:1 aspect ratio**, e.g. 864 × 432 or 1600 × 800 pixels.
+  Do not crop, mirror or stretch the result.
+- Keep the wallbox, outline and full cable path in exactly the same position.
+  Replace only the vehicle and align its charging port with the existing plug.
+
+### Example prompt
+
+> Edit the attached reference image. Replace only the car with a
+> [manufacturer, model, model year, color]. Keep the 2:1 framing, camera
+> position, perspective, lighting and background exactly the same.
+> Do not move or redraw the wallbox on the right, its outline, or any part
+> of the charging cable and plug. Align the new car's charging port with
+> the existing plug. Do not add lighting effects or text.
+> Export as PNG, JPEG or WebP.
+
+Optionally provide a photo of your own vehicle as a second reference.
+Avoid private registration plates or identifying details with external AI services.
+
+### Upload and test
+
+1. Compare the result against the reference, especially the wallbox and cable.
+2. Open **Settings → People & images**.
+3. Choose the file for the desired person and select **Save**.
+   PNG, JPEG and WebP files up to 8 MB are accepted; the server converts
+   the image to WebP and resizes it to at most 1600 × 1200 pixels.
+4. Start a demo charging session for that person. Check that the glowing
+   outline and cable pulses accurately follow the image.
+5. If needed, edit the image and upload again. AI editors may alter details
+   even when instructed to preserve them.
+
+**For developers:** The shared SVG calibration is defined in
+[templates/dashboard.html](templates/dashboard.html) (vehicleNeonShape,
+vehicleCablePath, viewBox="0 0 864 432"). The cable path begins at
+(787.5, 194) at the wallbox and ends at (671, 194) at the vehicle.
+The CSS animations are in [static/wallbox.css](static/wallbox.css).
+Changing these paths affects all vehicle images; adjust the image first.
 
 ## Local data
 
@@ -357,7 +515,7 @@ or backups.
 ## Project structure
 
 ```text
-wallbox-control-rpi/
+heidelberg-wallbox-control/
 ├── wallbox_monitor.py      # Application and real wallbox control
 ├── requirements.txt        # Python dependencies
 ├── README.md               # English documentation (GitHub default)
@@ -366,6 +524,8 @@ wallbox-control-rpi/
 ├── static/                 # Shared interface and neutral wallbox image
 ├── templates/              # HTML dashboard
 ├── docs/
+│   ├── home-idle.webp, home-charging.webp, home-full.webp
+│   ├── switch-overview.svg, switch-overview-de.svg
 │   ├── charging-demo.gif   # Animated charging preview
 │   ├── hardware-setup.svg  # English data connection diagram
 │   └── hardware-setup-de.svg # German data connection diagram
@@ -396,6 +556,22 @@ you can optionally run the translation and language-switching tests:
 node tests/test_i18n.js
 ```
 
+## Image credits and rights
+
+| Image | Source |
+| --- | --- |
+| Dashboard screenshots (home-idle, home-charging, home-full) | Screenshots captured from the project demo |
+| Charging animation (charging-demo.gif) | Existing project animation based on the demo image and SVG overlays |
+| Demo vehicle and idle wallbox image | Existing repository assets; original authorship not documented |
+| RS485 wiring diagram | Original SVG illustration based on [Amperfied](https://www.amperfied.de/wp-content/uploads/2022/08/2022_05_Lastmanagement.pdf) and [DSD TECH](https://www.deshide.com/product-details_SH-U10.html) |
+| Switch overview S1–S6 | Original SVG illustration based on [Amperfied](https://www.amperfied.de/wp-content/uploads/2022/08/2022_05_Lastmanagement.pdf), [FENECON](https://docs.fenecon.de/pdfs/de/emobility/Installationsanleitung_Heidelberg_Energy_Control_RO.pdf#page=8) and the [board photo](https://forum.iobroker.net/assets/uploads/files/1643022718839-6355287d-990c-492d-afe7-04c64cb1aea1-image.png) |
+| Open Energy Control photograph | [autofilou.at, article by Raphael Gürth](https://autofilou.at/heidelberg-wallbox-energy-control-vergleich-home-eco-unterschiede/) |
+| Original control board photo with blue terminals | [nitrox9, ioBroker forum – original post](https://forum.iobroker.net/topic/51751/heidelberg-energy-control-pv-laden-modbus-blockly/66?page=1) · [Image file](https://forum.iobroker.net/assets/uploads/files/1643022718839-6355287d-990c-492d-afe7-04c64cb1aea1-image.png) |
+
+External photographs and manufacturer illustrations are linked rather than
+redistributed as local image files. Attribution does not constitute a license;
+rights remain with the respective rights holders.
+
 ## Security and status
 
 Experimental software. The web interface does not yet provide authentication
@@ -404,4 +580,4 @@ network; do not expose the web server directly to the Internet. The
 original setup uses the Heidelberg Energy Control; this distribution is
 tested in software using demo mode. Real hardware operation must be
 verified by a qualified specialist on the specific device.
-An open-source license has not yet been selected.
+License: [MIT](LICENSE).
